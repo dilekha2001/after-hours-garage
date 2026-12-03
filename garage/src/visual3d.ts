@@ -252,23 +252,23 @@ export async function loadCar(build:Build,override?:number){
 export async function mountGarage(parent:HTMLElement,build:Build,signal:AbortSignal){
   const car=await loadCar(build);
   if(signal.aborted){disposeCar(car);return ()=>{};}
-  const scene=new T.Scene();scene.background=new T.Color(0x2b1b18);
+  const scene=new T.Scene();scene.background=new T.Color(0x22272b);
   const r=renderer(parent),camera=new T.PerspectiveCamera(34,1,.1,100);
 
   const key=lights(scene);key.position.set(-4,8,-4);
-  const floor=metal(0x4c3832,.78,.12),wall=metal(0x301d1c,.8,.15);
+  const floor=metal(0x44494a,.78,.12),wall=metal(0x293033,.8,.15);
   box(scene,21,.23,16,floor,0,-.13,0);
   box(scene,21,6,.25,wall,0,2.9,5);
-  for(let i=0;i<17;i++)box(scene,13,.065,.07,metal(0x50332d),0,.65+i*.24,4.84);
-  const lightMat=new T.MeshBasicMaterial({color:0xffb5a1});
+  for(let i=0;i<17;i++)box(scene,13,.065,.07,metal(0x34496c),0,.65+i*.24,4.84);
+  const lightMat=new T.MeshBasicMaterial({color:0xffe3b5});
   for(const x of [-6.2,6.2]){
     box(scene,.06,3,.06,lightMat,x,2.4,4.75);
-    const lamp=new T.PointLight(0xff4f37,32,14);lamp.position.set(x,3,3);scene.add(lamp);
+    const lamp=new T.PointLight(0xffbd6a,32,14);lamp.position.set(x,3,3);scene.add(lamp);
   }
   const stripe=metal(0xcb6f56,.8,.05);
   for(const x of [-2.9,2.9])box(scene,.08,.006,7.5,stripe,x,.005,0);
   if(r.domElement.dataset.renderer==="canvas"){
-    const shadow=new T.Mesh(new T.CircleGeometry(1,36),new T.MeshBasicMaterial({color:0x291814,side:T.DoubleSide}));
+    const shadow=new T.Mesh(new T.CircleGeometry(1,36),new T.MeshBasicMaterial({color:0x16223e,side:T.DoubleSide}));
     shadow.rotation.x=-Math.PI/2;shadow.scale.set(1.24,2.22,1);shadow.position.set(.18,.007,.18);scene.add(shadow);
   }
   scene.add(car);

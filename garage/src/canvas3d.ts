@@ -1,6 +1,6 @@
 import * as T from 'three';
 
-type Face = {a:number;b:number;c:number;depth:number;points:Float32Array;color:string;opacity:number};
+type Face = {a:number;b:number;c:number;depth:number;points:Float32Array;color:string;opacity:number;layer:number};
 const light=new T.Vector3(-.45,.88,-.32).normalize();
 
 export class CanvasRenderer {
@@ -27,7 +27,7 @@ export class CanvasRenderer {
   private colors(material:T.Material){
     let palette=this.palette.get(material);
     if(palette)return palette;
-    const color=material.name==='asphalt'?new T.Color(0x393331):'color' in material && material.color instanceof T.Color? material.color:new T.Color(0x49403a);
+    const color=material.name==='asphalt'?new T.Color(0x393331):material.name==='circuit-gravel'?new T.Color(0x9b8466):material.name==='circuit-terrain'?new T.Color(0x53614b):'color' in material && material.color instanceof T.Color? material.color:new T.Color(0x49403a);
     const emissive='emissive' in material && material.emissive instanceof T.Color;
     palette=Array.from({length:20},(_,i)=>{
       const value=color.clone().multiplyScalar(.43+i*.047);
@@ -68,10 +68,10 @@ export class CanvasRenderer {
     const background=scene.background instanceof T.Color?'#'+scene.background.getHexString():'#48302b';
     const horizon=scene.fog ? height*.37 : height*.60;
     const gradient=g.createLinearGradient(0,0,0,height);
-    gradient.addColorStop(0,scene.fog?'#7e534c':'#2b1a18');
+    gradient.addColorStop(0,scene.fog?'#343b43':'#2b2f34');
     gradient.addColorStop(horizon/height,background);
-    gradient.addColorStop(Math.min(.99,horizon/height+.012),scene.fog?'#735749':'#4e3630');
-    gradient.addColorStop(1,scene.fog?'#514038':'#2b1b19');
+    gradient.addColorStop(Math.min(.99,horizon/height+.012),scene.fog?'#735749':'#454c4e');
+    gradient.addColorStop(1,scene.fog?'#514038':'#202427');
     g.fillStyle=gradient;g.fillRect(0,0,width,height);
     scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
     this.projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
@@ -117,11 +117,11 @@ export class CanvasRenderer {
           this.normal.applyNormalMatrix(this.normalMatrix);
           shade=Math.min(19,Math.max(0,Math.round(5+this.normal.dot(light)*12)));
         }
-        faces.push({a,b,c,depth,points,color:palette[shade],opacity:material.opacity});
+        faces.push({a,b,c,depth,points,color:palette[shade],opacity:material.opacity,layer:material.name==='circuit-terrain'?0:1});
       }
     });
     if(!scene.fog){this.rasterFaces(width,height,this.faces);return;}
-    this.faces.sort((a,b)=>b.depth-a.depth);
+    this.faces.sort((a,b)=>a.layer-b.layer||b.depth-a.depth);
     for(const {a,b,c,points,color} of this.faces){
       g.beginPath();g.moveTo(points[a],points[a+1]);g.lineTo(points[b],points[b+1]);g.lineTo(points[c],points[c+1]);g.closePath();
       g.fillStyle=color;g.fill();

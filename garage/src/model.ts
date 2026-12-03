@@ -1,7 +1,7 @@
 export const tracks = {
-  redline: { name:"Redline Raceway", description:"A permanent racing circuit with a fast pit straight and a flowing infield.", color:0xdf5b46 },
-  neon: { name:'Neon Loop', description:'Technical city circuit. Tune handling and braking.', color:0xdb5d9c },
-  dock: { name:'Dockside Run', description:'A fast industrial sprint. Acceleration pays off here.', color:0x57d8d0 }
+  redline: { name:"Midnight Proving Ground", description:"A floodlit test circuit with a fast straight and a technical infield.", color:0xdf5b46 },
+  neon: { name:'Blackline Expressway', description:'A technical run between office towers and concrete barriers.', color:0xdb5d9c },
+  dock: { name:'Freight Terminal', description:'A fast sprint past loading gantries and container yards.', color:0x57d8d0 }
 } as const;
 export type Track = keyof typeof tracks;
 export const rivals = [

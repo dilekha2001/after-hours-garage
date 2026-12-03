@@ -162,7 +162,7 @@ function App() {
   function launchEvent(event:CareerEvent){
     if(busy||(!careerWins.includes(event.id)&&nextEvent?.id!==event.id))return;
     setTrack(event.track);setRival(event.rival);setMode("race");setActiveEvent(event);
-    enterFullscreen();startRun();
+    startRun();
   }
   function leaveRun(){setScreen("garage");setActiveEvent(undefined);}
   const [newBest,setNewBest]=useState(false);
@@ -282,7 +282,7 @@ function App() {
     {intro&&<Intro close={closeIntro}/>}
     <main className={intro?"preparing":undefined} data-screen={screen} aria-hidden={intro||undefined}>
     <header><span className="brand">AHG <b>//</b> MOTOR CLUB</span><div className="display-actions">{document.fullscreenEnabled&&<button onClick={toggleFullscreen}>{fullscreen?"Exit fullscreen":"Fullscreen"}</button>}<strong className="credits">{build.credits.toLocaleString()} CR</strong></div></header>
-    <div className="intro"><p>NIGHT SHIFT / 3D STREET CIRCUIT</p><h1>After Hours <em>Garage</em></h1></div>
+    <div className="intro"><p>MIDNIGHT ENDURANCE</p><h1>After Hours <em>Garage</em></h1></div>
     {screen==='garage'&&<>
       <div className="garage-grid">
         <section className="panel garage">
@@ -313,7 +313,7 @@ function App() {
             <p className="hint">{tracks[track].description}</p>
             <p className="hint">Personal best <strong>{best===undefined?"?":clock(best)}</strong></p>
             {mode==="race"&&nextEvent?.track===track&&nextEvent.rival===rival&&<p className="hint">Win this race to complete {nextEvent.name}.</p>}
-            <button className="primary" disabled={busy} onClick={()=>{setActiveEvent(undefined);enterFullscreen();startRun();}}>{mode==="race"?"Start race":"Start practice"}</button>
+            <button className="primary" disabled={busy} onClick={()=>{setActiveEvent(undefined);startRun();}}>{mode==="race"?"Start race":"Start practice"}</button>
           </div></section>
         </div>
       </div>
