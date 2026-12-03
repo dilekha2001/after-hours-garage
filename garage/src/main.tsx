@@ -6,6 +6,7 @@ import { careerEvents, carProfiles, cars, cost, guestBuild, normalizeBuild, pain
 import type { Controls, RaceStatus } from './race';
 import { readGhost } from './ghost';
 import { Intro } from './intro';
+import { TouchCockpit } from './touch-cockpit';
 import './style.css';
 
 type Screen = 'garage'|'race'|'results';
@@ -38,7 +39,7 @@ function Race({track, rival, build, onFinish, leave, restart, fullscreen, toggle
   musicOn:boolean;toggleMusic:()=>void;effectsOn:boolean;toggleEffects:()=>void;
 }) {
   const mount=useRef<HTMLDivElement>(null);
-  const controls=useRef<Controls>({left:false,right:false,throttle:false,brake:false,drift:false});
+  const controls=useRef<Controls>({steering:0,throttle:false,brake:false,drift:false});
   const [autoGas,setAutoGas]=useState(()=>window.matchMedia('(pointer: coarse)').matches&&readTogglePreference('auto-gas'));
   const autoThrottle=useRef(autoGas);
   autoThrottle.current=autoGas;
@@ -68,12 +69,6 @@ function Race({track, rival, build, onFinish, leave, restart, fullscreen, toggle
     }).catch(()=>{if(!controller.signal.aborted)setLoadError(true);});
     return ()=>{controller.abort();close?.();};
   },[track,rival,build,ghost]);
-  const touch=(key:keyof Controls,label:string)=>(
-    <button type="button" className="touch-key" onPointerDown={e=>{
-      e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);controls.current[key]=true;
-    }} onPointerUp={()=>{controls.current[key]=false;}} onPointerCancel={()=>{controls.current[key]=false;}}
-    onLostPointerCapture={()=>{controls.current[key]=false;}}>{label}</button>
-  );
   return <section className="panel race">
     <div ref={mount} className="race-canvas" aria-label="3D chase camera on the racing track"/>
     <div className="race-overlay">
@@ -105,7 +100,7 @@ function Race({track, rival, build, onFinish, leave, restart, fullscreen, toggle
         {!loadError&&status.phase==="driving"&&hud[0]===0&&!autoGas&&<p className="race-panel race-ready">Accelerate to start</p>}
         <p className="race-panel controls-note">WASD / arrows to drive &middot; Space to drift &middot; R to reset</p>
       </div>
-      <div className={autoGas?"touch-controls auto-gas-active":"touch-controls"}>{touch("left","Left")}{touch("right","Right")}{touch("drift","Drift")}{touch("brake","Brake")}{!autoGas&&touch("throttle","Gas")}</div>
+      <TouchCockpit controls={controls.current} autoGas={autoGas}/>
     </div>
   </section>;
 }

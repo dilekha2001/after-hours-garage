@@ -586,7 +586,7 @@ export async function createRace3D(parent:HTMLElement,options:RaceOptions,signal
     const assistedLimit=(21+accel*2.1)*(1-corner*.44);
     const throttle=!brake&&(c.throttle||key('ArrowUp','KeyW')||(autoGas&&velocity.length()<assistedLimit));
     const drift=c.drift||keys.has('Space');
-    const steer=Number(c.left||key('ArrowLeft','KeyA'))-Number(c.right||key('ArrowRight','KeyD'));
+    const steer=T.MathUtils.clamp(c.steering+Number(key('ArrowLeft','KeyA'))-Number(key('ArrowRight','KeyD')),-1,1);
     steerInput=steer;
     accelerating=throttle;
     if(throttle||brake||steer)entered=true;

@@ -1,7 +1,7 @@
 ﻿import type { GhostRun } from './ghost';
 import type { Build, Result, Rival, Track } from './model';
 
-export interface Controls { left:boolean; right:boolean; throttle:boolean; brake:boolean; drift:boolean }
+export interface Controls { steering:number; throttle:boolean; brake:boolean; drift:boolean }
 export interface RaceOptions {
   track:Track;
   rival:Rival|null;
