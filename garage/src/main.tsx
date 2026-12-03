@@ -39,6 +39,13 @@ function Race({track, rival, build, onFinish, leave, restart, fullscreen, toggle
 }) {
   const mount=useRef<HTMLDivElement>(null);
   const controls=useRef<Controls>({left:false,right:false,throttle:false,brake:false,drift:false});
+  const [autoGas,setAutoGas]=useState(()=>window.matchMedia('(pointer: coarse)').matches&&readTogglePreference('auto-gas'));
+  const autoThrottle=useRef(autoGas);
+  autoThrottle.current=autoGas;
+  function toggleAutoGas(){
+    setAutoGas(!autoGas);
+    saveTogglePreference('auto-gas',!autoGas);
+  }
   const callback=useRef(onFinish);
   callback.current=onFinish;
   const effects=useRef(effectsOn);
@@ -53,7 +60,7 @@ function Race({track, rival, build, onFinish, leave, restart, fullscreen, toggle
     import('./race3d').then(async ({createRace3D})=>{
       if(!controller.signal.aborted&&mount.current){
         const release=await createRace3D(mount.current,{
-        track,rival:rival===null?null:rivals[rival],build,controls:controls.current,ghost,status:setStatus,soundEnabled:()=>effects.current,
+        track,rival:rival===null?null:rivals[rival],build,controls:controls.current,ghost,status:setStatus,autoThrottle:()=>autoThrottle.current,soundEnabled:()=>effects.current,
         update:(...values)=>setHud(values),finish:r=>callback.current(r)
         },controller.signal);
         if(controller.signal.aborted)release();else close=release;
@@ -79,6 +86,7 @@ function Race({track, rival, build, onFinish, leave, restart, fullscreen, toggle
           <progress className="race-progress" aria-label="Checkpoints completed" max={hud[3]||1} value={hud[2]}/>
         </div>
         <div className="race-panel race-actions">
+          <button className="auto-gas-toggle" aria-pressed={autoGas} onClick={toggleAutoGas}>Auto gas {autoGas?"on":"off"}</button>
           <button aria-pressed={musicOn} onClick={toggleMusic}>Music</button>
           <button aria-pressed={effectsOn} onClick={toggleEffects}>Engine SFX</button>
           {document.fullscreenEnabled&&<button onClick={toggleFullscreen}>{fullscreen?"Exit fullscreen":"Fullscreen"}</button>}
@@ -94,10 +102,10 @@ function Race({track, rival, build, onFinish, leave, restart, fullscreen, toggle
       </div>}
       <div className="race-bottom">
         <div className="race-panel speedometer"><strong>{hud[1]}</strong><span>km/h</span></div>
-        {!loadError&&status.phase==="driving"&&hud[0]===0&&<p className="race-panel race-ready">Accelerate to start</p>}
+        {!loadError&&status.phase==="driving"&&hud[0]===0&&!autoGas&&<p className="race-panel race-ready">Accelerate to start</p>}
         <p className="race-panel controls-note">WASD / arrows to drive &middot; Space to drift &middot; R to reset</p>
       </div>
-      <div className="touch-controls">{touch('left','Left')}{touch('right','Right')}{touch('drift','Drift')}{touch('brake','Brake')}{touch('throttle','Gas')}</div>
+      <div className={autoGas?"touch-controls auto-gas-active":"touch-controls"}>{touch("left","Left")}{touch("right","Right")}{touch("drift","Drift")}{touch("brake","Brake")}{!autoGas&&touch("throttle","Gas")}</div>
     </div>
   </section>;
 }
@@ -106,10 +114,10 @@ function Select<T extends string>({label,value,options,labels,onChange}:{label:s
   return <label>{label}<select value={value} onChange={e=>onChange(e.target.value as T)}>{options.map(option=><option key={option} value={option}>{labels?.[option]??option}</option>)}</select></label>;
 }
 
-function readSoundPreference(key:string){
+function readTogglePreference(key:string){
   try{return localStorage.getItem("ahg-"+key)!=="off";}catch{return true;}
 }
-function saveSoundPreference(key:string,enabled:boolean){
+function saveTogglePreference(key:string,enabled:boolean){
   try{localStorage.setItem("ahg-"+key,enabled?"on":"off");}catch{}
 }
 function App() {
@@ -120,20 +128,20 @@ function App() {
   function apply(value:Build){buildRef.current=value;setBuild(value);}
   const [screen,setScreen]=useState<Screen>('garage');
   const music=useRef<HTMLAudioElement>(null);
-  const [musicOn,setMusicOn]=useState(()=>readSoundPreference('music'));
-  const [effectsOn,setEffectsOn]=useState(()=>readSoundPreference('effects'));
+  const [musicOn,setMusicOn]=useState(()=>readTogglePreference('music'));
+  const [effectsOn,setEffectsOn]=useState(()=>readTogglePreference('effects'));
   useEffect(()=>{
     if(screen!=="race")music.current?.pause();
   },[screen]);
   function toggleMusic(){
     const enabled=!musicOn;
-    setMusicOn(enabled);saveSoundPreference('music',enabled);
+    setMusicOn(enabled);saveTogglePreference('music',enabled);
     const audio=music.current;
     if(enabled&&audio){audio.volume=.23;void audio.play().catch(()=>{});}
     else audio?.pause();
   }
   function toggleEffects(){
-    setEffectsOn(!effectsOn);saveSoundPreference('effects',!effectsOn);
+    setEffectsOn(!effectsOn);saveTogglePreference('effects',!effectsOn);
   }
   const [fullscreen,setFullscreen]=useState(()=>!!document.fullscreenElement);
   useEffect(()=>{

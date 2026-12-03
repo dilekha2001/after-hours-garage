@@ -8,6 +8,7 @@ export interface RaceOptions {
   build:Build;
   controls:Controls;
   ghost?:GhostRun;
+  autoThrottle:()=>boolean;
   soundEnabled:()=>boolean;
   update:(seconds:number,speed:number,checkpoint:number,count:number)=>void;
   status:(status:RaceStatus)=>void;

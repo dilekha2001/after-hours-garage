@@ -579,7 +579,12 @@ export async function createRace3D(parent:HTMLElement,options:RaceOptions,signal
   let opponentSpeed=0;
   let steerInput=0;
   function simulate(dt:number){
-    const c=options.controls,throttle=c.throttle||key('ArrowUp','KeyW'),brake=c.brake||key('ArrowDown','KeyS');
+    const c=options.controls,brake=c.brake||key('ArrowDown','KeyS');
+    const autoGas=options.autoThrottle();
+    const ahead=route[Math.min(route.length-1,index+26)].direction;
+    const corner=T.MathUtils.clamp((1-route[index].direction.dot(ahead))*3.8,0,1);
+    const assistedLimit=(21+accel*2.1)*(1-corner*.44);
+    const throttle=!brake&&(c.throttle||key('ArrowUp','KeyW')||(autoGas&&velocity.length()<assistedLimit));
     const drift=c.drift||keys.has('Space');
     const steer=Number(c.left||key('ArrowLeft','KeyA'))-Number(c.right||key('ArrowRight','KeyD'));
     steerInput=steer;
@@ -596,7 +601,7 @@ export async function createRace3D(parent:HTMLElement,options:RaceOptions,signal
     if(throttle)velocity.addScaledVector(forward,(7.7+accel*1.3)*profile.acceleration*dt);
     if(brake){
       if(forwardSpeed>.55)velocity.multiplyScalar(Math.exp(-(3.9+braking*.64)*profile.braking*dt));
-      else if(!throttle&&forwardSpeed>-3.4)velocity.addScaledVector(forward,-3.7*dt);
+      else if(!autoGas&&!throttle&&forwardSpeed>-3.4)velocity.addScaledVector(forward,-3.7*dt);
     }
     velocity.addScaledVector(right,-velocity.dot(right)*smooth(drift ? 1.30 : (5.7+grip*1.25)*profile.grip,dt));
     velocity.multiplyScalar(Math.exp(-(throttle ? .28 : .68)*dt)).clampLength(0,(22+accel*3.45)*profile.topSpeed);

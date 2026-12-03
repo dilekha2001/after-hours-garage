@@ -94,3 +94,9 @@ main[data-screen=race]>.message{position:absolute;left:12px;bottom:7px;text-shad
 .finale-summary{color:#ffd0ae;font-weight:750;margin:8px 0}
 @keyframes finale-drift{from{transform:translate(-8px,-15px) rotate(-25deg);opacity:.35}to{transform:translate(11px,26px) rotate(140deg);opacity:1}}
 @media(prefers-reduced-motion:reduce){.finale-confetti i{animation:none;transform:rotate(27deg)}}
+.auto-gas-toggle{display:none}
+@media(pointer:coarse), (max-width:740px){
+  .race-actions .auto-gas-toggle{display:inline-flex;align-items:center}
+  .race .touch-controls.auto-gas-active{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .race .touch-key{min-height:49px}
+}
